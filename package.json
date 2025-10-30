@@ -1,0 +1,13 @@
+{
+    "name": "accor-tickets-watcher",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+      "check": "node check.js"
+    },
+    "dependencies": {
+      "playwright": "^1.41.0",
+      "@octokit/rest": "^19.0.7"
+    }
+  }
+  

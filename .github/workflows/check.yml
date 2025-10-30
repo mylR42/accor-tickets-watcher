@@ -1,9 +1,9 @@
 name: Check billets Accor Arena
 
 on:
-  workflow_dispatch: {}      # pour lancer à la main
+  workflow_dispatch: {}
   schedule:
-    - cron: '*/15 * * * *'   # toutes les 15 minutes
+    - cron: '*/15 * * * *'
 
 jobs:
   check:
@@ -12,11 +12,29 @@ jobs:
       - name: Vérification billets
         run: |
           echo "=== Vérification billets Accor Arena ==="
-          RESULT=$(curl -s https://billetterie.accorarena.com/api/seance/max-resell-tickets/8994833/635333/4167517)
+          
+          RESULT=$(curl -s "https://billetterie.accorarena.com/api/seance/max-resell-tickets/8994833/635333/4167517" \
+          -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7" \
+          -H "Accept-Encoding: gzip, deflate, br, zstd" \
+          -H "Accept-Language: fr-FR,fr;q=0.9" \
+          -H "Cache-Control: no-cache" \
+          -H "Pragma: no-cache" \
+          -H "Sec-Ch-Ua: \"Google Chrome\";v=\"141\", \"Chromium\";v=\"141\"" \
+          -H "Sec-Ch-Ua-Mobile: ?0" \
+          -H "Sec-Ch-Ua-Platform: \"Windows\"" \
+          -H "Sec-Fetch-Dest: document" \
+          -H "Sec-Fetch-Mode: navigate" \
+          -H "Sec-Fetch-Site: none" \
+          -H "Sec-Fetch-User: ?1" \
+          -H "Upgrade-Insecure-Requests: 1" \
+          -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36")
+
           echo "Résultat brut : $RESULT"
-          VALUE=$(echo $RESULT | grep -oE '[0-9]+' | head -1)
+
+          VALUE=$(echo "$RESULT" | grep -oE '[0-9]+' | head -1)
           echo "Valeur détectée : $VALUE"
-          if [ "$VALUE" -gt 0 ]; then
+
+          if [ "$VALUE" -gt 0 ] 2>/dev/null; then
             echo "::error title=Billets disponibles::$VALUE billets disponibles !"
           else
             echo "Aucun billet disponible."
