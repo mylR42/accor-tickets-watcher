@@ -1,0 +1,23 @@
+name: Check billets Accor Arena
+
+on:
+  workflow_dispatch: {}      # pour lancer à la main
+  schedule:
+    - cron: '*/15 * * * *'   # toutes les 15 minutes
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérification billets
+        run: |
+          echo "=== Vérification billets Accor Arena ==="
+          RESULT=$(curl -s https://billetterie.accorarena.com/api/seance/max-resell-tickets/8994833/635333/4167517)
+          echo "Résultat brut : $RESULT"
+          VALUE=$(echo $RESULT | grep -oE '[0-9]+' | head -1)
+          echo "Valeur détectée : $VALUE"
+          if [ "$VALUE" -gt 0 ]; then
+            echo "::error title=Billets disponibles::$VALUE billets disponibles !"
+          else
+            echo "Aucun billet disponible."
+          fi
